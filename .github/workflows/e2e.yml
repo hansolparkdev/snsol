@@ -1,0 +1,62 @@
+name: E2E
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    name: Playwright E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: |
+            frontend/pnpm-lock.yaml
+            e2e/pnpm-lock.yaml
+
+      - name: Install frontend
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Install e2e
+        working-directory: e2e
+        run: pnpm install --frozen-lockfile
+
+      - name: Install browsers
+        working-directory: e2e
+        run: pnpm exec playwright install --with-deps
+
+      - name: Build frontend
+        working-directory: frontend
+        run: pnpm build
+
+      - name: Run e2e
+        working-directory: e2e
+        env:
+          E2E_FRONTEND_URL: http://localhost:3000
+        run: |
+          pnpm --dir ../frontend start &
+          npx wait-on http://localhost:3000 --timeout 60000
+          pnpm exec playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: e2e/playwright-report/
+          retention-days: 14

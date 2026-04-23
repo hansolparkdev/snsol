@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+
+npx --no-install lint-staged
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --verbose --no-banner --redact || {
+    echo "✖ Gitleaks 에서 잠재적 시크릿을 감지했습니다. 커밋을 중단합니다."
+    exit 1
+  }
+else
+  echo "ⓘ gitleaks 가 설치되어 있지 않습니다. 'brew install gitleaks' 또는 설치 후 다시 커밋하세요." >&2
+fi

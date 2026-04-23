@@ -1,0 +1,16 @@
+{
+  "frontend/**/*.{ts,tsx,js,jsx,mjs,cjs}": [
+    "pnpm --dir frontend exec prettier --write --ignore-unknown",
+    "pnpm --dir frontend exec eslint --fix"
+  ],
+  "frontend/**/*.{json,md,css}": [
+    "pnpm --dir frontend exec prettier --write --ignore-unknown"
+  ],
+  "backend/**/*.py": [
+    "bash -c 'cd backend && uv run ruff format \"$@\"' _",
+    "bash -c 'cd backend && uv run ruff check --fix \"$@\"' _"
+  ],
+  "e2e/**/*.ts": [
+    "pnpm --dir frontend exec prettier --write --ignore-unknown"
+  ]
+}
